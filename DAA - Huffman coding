@@ -1,0 +1,131 @@
+
+# Huffman Encoding
+
+import heapq
+from collections import Counter
+
+
+# Class to represent a Huffman tree node
+class Node:
+    def __init__(self, char, freq, left=None, right=None):
+        self.char = char
+        self.freq = freq
+        self.left = left
+        self.right = right
+
+
+# Function to generate Huffman codes
+def generate_codes(root, code="", codes=None):
+    if codes is None:
+        codes = {}
+
+    if root is None:
+        return codes
+
+    # Leaf node
+    if root.left is None and root.right is None:
+        codes[root.char] = code if code else "0"
+        return codes
+
+    generate_codes(root.left, code + "0", codes)
+    generate_codes(root.right, code + "1", codes)
+
+    return codes
+
+
+# Function to perform Huffman encoding
+def huffman_encoding(text):
+
+    # Count frequency of each character
+    frequency = Counter(text)
+
+    # Create a min heap
+    heap = []
+
+    for char, freq in frequency.items():
+        node = Node(char, freq)
+        heapq.heappush(heap, (freq, char, node))
+
+    # Special case: only one unique character
+    if len(heap) == 1:
+        freq, char, node = heap[0]
+        codes = {char: "0"}
+
+    else:
+        # Build Huffman tree
+        while len(heap) > 1:
+            freq1, char1, left = heapq.heappop(heap)
+            freq2, char2, right = heapq.heappop(heap)
+
+            new_node = Node(
+                None,
+                freq1 + freq2,
+                left,
+                right
+            )
+
+            heapq.heappush(
+                heap,
+                (freq1 + freq2, min(char1, char2), new_node)
+            )
+
+        # Root of Huffman tree
+        root = heap[0][2]
+
+        # Generate codes
+        codes = generate_codes(root)
+
+    # Encode the input string
+    encoded_string = ""
+
+    for char in text:
+        encoded_string += codes[char]
+
+    return frequency, codes, encoded_string
+
+
+# Main program
+if __name__ == "__main__":
+
+    # Take input from user
+    text = input("Enter a string: ")
+
+    if text == "":
+        print("Please enter a non-empty string.")
+
+    else:
+        frequency, codes, encoded_string = huffman_encoding(text)
+
+        print("\n1. Characters:")
+        for char in frequency:
+            if char == " ":
+                print("' ' (space)")
+            else:
+                print(char)
+
+        print("\n2. Frequencies:")
+        for char, freq in frequency.items():
+            if char == " ":
+                print("' ' (space) :", freq)
+            else:
+                print(char, ":", freq)
+
+        print("\n3. Huffman Codes:")
+        for char, code in codes.items():
+            if char == " ":
+                print("' ' (space) :", code)
+            else:
+                print(char, ":", code)
+
+        # Assuming 8 bits per character without compression
+        uncompressed_bits = len(text) * 8
+
+        # Number of bits after Huffman compression
+        compressed_bits = len(encoded_string)
+
+        print("\n4. Space Used:")
+        print("Without compression:", uncompressed_bits, "bits")
+        print("With compression   :", compressed_bits, "bits")
+
+        print("\n5. Huffman Encoded String:")
+        print(encoded_string)
