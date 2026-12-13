@@ -1,0 +1,93 @@
+
+# N-Queens
+
+# Function to print the solution
+def printSolution(board, N):
+    for i in range(N):
+        for j in range(N):
+            print(board[i][j], end=" ")
+        print()
+
+
+# Function to check if a queen can be placed
+# on board[row][col]
+def isSafe(board, row, col, N):
+
+    # Check the row on the left side
+    for i in range(col):
+        if board[row][i] == 1:
+            return False
+
+    # Check upper diagonal on the left side
+    i = row
+    j = col
+
+    while i >= 0 and j >= 0:
+        if board[i][j] == 1:
+            return False
+        i -= 1
+        j -= 1
+
+    # Check lower diagonal on the left side
+    i = row
+    j = col
+
+    while i < N and j >= 0:
+        if board[i][j] == 1:
+            return False
+        i += 1
+        j -= 1
+
+    return True
+
+
+# Function to solve N-Queens using backtracking
+def solveNQUtil(board, col, N):
+
+    # Base case:
+    # If all queens are placed
+    if col >= N:
+        return True
+
+    # Try placing the queen in each row
+    for row in range(N):
+
+        if isSafe(board, row, col, N):
+
+            # Place queen
+            board[row][col] = 1
+
+            # Recursively place remaining queens
+            if solveNQUtil(board, col + 1, N):
+                return True
+
+            # Backtrack
+            board[row][col] = 0
+
+    return False
+
+
+# Function to solve N-Queens problem
+def solveNQ(N):
+
+    # Create an N x N chessboard
+    board = [[0 for _ in range(N)] for _ in range(N)]
+
+    # Try to solve the problem
+    if solveNQUtil(board, 0, N) == False:
+        print("Solution does not exist")
+        return
+
+    print("\nSolution:")
+    printSolution(board, N)
+
+
+# Main program
+if __name__ == "__main__":
+
+    N = int(input("Enter the number of queens: "))
+
+    if N <= 0:
+        print("Please enter a positive integer.")
+    else:
+        solveNQ(N)
