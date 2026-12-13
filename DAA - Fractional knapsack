@@ -1,0 +1,91 @@
+
+# Fractional Knapsack
+
+def fractionalKnapsack(val, wt, capacity):
+    n = len(val)
+
+    # Create list containing:
+    # [value, weight, value/weight ratio, original item number]
+    items = []
+
+    for i in range(n):
+        ratio = val[i] / wt[i]
+        items.append([val[i], wt[i], ratio, i + 1])
+
+    # Sort items by value/weight ratio in descending order
+    items.sort(key=lambda x: x[2], reverse=True)
+
+    total_value = 0.0
+    remaining_capacity = capacity
+
+    print("\nItems selected:")
+
+    for item in items:
+        value = item[0]
+        weight = item[1]
+        ratio = item[2]
+        item_number = item[3]
+
+        if remaining_capacity == 0:
+            break
+
+        # Take the complete item
+        if weight <= remaining_capacity:
+            total_value += value
+            remaining_capacity -= weight
+
+            print(
+                "Item", item_number,
+                ": Weight =", weight,
+                ", Value =", value,
+                ", Fraction = 1"
+            )
+
+        # Take a fraction of the item
+        else:
+            fraction = remaining_capacity / weight
+            taken_weight = remaining_capacity
+            taken_value = value * fraction
+
+            total_value += taken_value
+            remaining_capacity = 0
+
+            print(
+                "Item", item_number,
+                ": Weight =", taken_weight,
+                ", Value =", round(taken_value, 2),
+                ", Fraction =", round(fraction, 2)
+            )
+
+    return total_value
+
+
+# Main program
+if __name__ == "__main__":
+
+    # Input number of items
+    n = int(input("Enter number of items: "))
+
+    # Input values
+    val = []
+    print("\nEnter the values of the items:")
+
+    for i in range(n):
+        value = float(input(f"Value of item {i + 1}: "))
+        val.append(value)
+
+    # Input weights
+    wt = []
+    print("\nEnter the weights of the items:")
+
+    for i in range(n):
+        weight = float(input(f"Weight of item {i + 1}: "))
+        wt.append(weight)
+
+    # Input knapsack capacity
+    capacity = float(input("\nEnter knapsack capacity: "))
+
+    # Calculate maximum value
+    maximum_value = fractionalKnapsack(val, wt, capacity)
+
+    print("\nMaximum value in knapsack =", round(maximum_value, 2))
