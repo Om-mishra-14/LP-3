@@ -1,0 +1,190 @@
+# Import the required libraries
+import numpy as np 
+import pandas as pd 
+import seaborn as sns
+import matplotlib.pyplot as plt
+%matplotlib inline
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import GaussianNB
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import confusion_matrix, classification_report, ConfusionMatrixDisplay
+
+# Loading the dataset
+df = pd.read_csv("train.csv")
+df_test = pd.read_csv("test.csv")
+
+df.head()
+
+df_test.head()
+
+df.describe()
+
+df_test.describe()
+
+df.info()
+
+print("The shape of the dataset is ", df.shape)
+
+# lets count survivors and non-survivors
+survived_df = df[df['Survived'] == 1]
+non_survivor_df = df[df['Survived'] == 0]
+
+survived_df
+
+non_survivor_df
+
+# for passenger classes 
+Pclass1_df = df[df['Pclass'] == 1]
+Pclass2_df = df[df['Pclass'] == 2]
+Pclass3_df = df[df['Pclass'] == 3]
+
+# number of survivers for respective passenger classes
+Pclass1_df_sur = Pclass1_df[Pclass1_df['Survived'] == 1]
+Pclass2_df_sur = Pclass2_df[Pclass2_df['Survived'] == 1]
+Pclass3_df_sur = Pclass3_df[Pclass3_df['Survived'] == 1]
+
+# Let see how many survived w.r.t. passenger class
+print(len(Pclass1_df_sur))
+print(len(Pclass2_df_sur))
+print(len(Pclass3_df_sur))
+
+# finding the total length of passengers per lass
+print("Total Num of passenger in class1:",len(Pclass1_df))
+print("Total Num of passenger in class2:",len(Pclass2_df))
+print("Total Num of passenger in class3:",len(Pclass3_df))
+
+print("Total Number of passenger:" , len(df))
+print("Number of passenger survived", len(survived_df))
+print("Number of passenger who did not survived", len(non_survivor_df))
+print("Percent of passenger survived", len(survived_df)/ len(df) * 100,"%")
+print("Percent of passenger who did not survived", len(non_survivor_df)/ len(df) * 100,"%")
+
+sns.countplot(x ='Pclass', hue = 'Survived',data = df)
+
+#denoting how many survived having siblings or spouse
+plt.figure(figsize = [20,15])
+plt.subplot(211)
+
+#this graph denotes that there are many people not having any siblings/spouse
+sns.countplot(x ='SibSp',data = df)
+plt.subplot(212)
+
+#this graph denotes that people not having Si/Sp have high death rate
+sns.countplot(x ='SibSp',hue = 'Survived',data = df,palette=["red", "blue"])
+
+# lets explore which dataset is missing
+df.isnull().sum()
+
+# lets drop cabin,embark,passengerid,name,ticket
+column = ['PassengerId','Name','Ticket','Cabin','Embarked']
+df.drop(column,axis = 1, inplace = True)
+
+df.head()
+
+# lets get the average age for male and female
+plt.figure(figsize=(15,10))
+sns.boxplot(x='Sex',y='Age',data = df)
+
+def fill_age(data):
+    age = data[0]
+    sex = data[1]
+    
+    if pd.isnull(age):
+        if sex == 'male':
+            return 29
+        else:
+            return 25
+    else:
+        return age
+
+df['Age']= df[['Age','Sex']].apply(fill_age,axis=1)
+
+df.isnull().sum()
+
+df
+
+pd.get_dummies(df['Sex'])
+
+male = pd.get_dummies(df['Sex'],drop_first =True)
+
+male
+
+# dropping the 'Sex' column
+df.drop(['Sex'],axis = 1,inplace = True)
+
+# adding male column into our dataset
+df = pd.concat([df,male],axis=1)
+
+df
+
+X = df.drop('Survived',axis = 1).values
+y =  df['Survived'].values
+
+#test train split
+X_train, X_test, y_train, y_test = train_test_split( X, y, test_size=0.33,random_state = 10)
+
+Logistic_Regression = LogisticRegression(random_state = 0)
+Logistic_Regression.fit(X_train,y_train)
+
+y_predict_test1 = Logistic_Regression.predict(X_test)
+y_predict_test1
+
+cm = confusion_matrix(y_test, y_predict_test1)
+cm
+
+disp = ConfusionMatrixDisplay(confusion_matrix = cm)
+disp.plot()
+plt.show()
+
+print(classification_report(y_test,y_predict_test1))
+
+NaiveBayes = GaussianNB()
+NaiveBayes.fit(X_train, y_train)
+y_pred = NaiveBayes.predict(X_test)
+
+y_predict_test2 = NaiveBayes.predict(X_test)
+y_predict_test2
+
+cm = confusion_matrix(y_test, y_predict_test2)
+cm
+
+disp = ConfusionMatrixDisplay(confusion_matrix = cm)
+disp.plot()
+plt.show()
+
+print(classification_report(y_test, y_predict_test2))
+
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+x = ["Logistics Regression", "Naive Bayes"]
+y1 = [accuracy_score(y_test, y_predict_test1), accuracy_score(y_test, y_predict_test2)]
+y2 = [precision_score(y_test, y_predict_test1), precision_score(y_test, y_predict_test2)]
+y3 = [recall_score(y_test, y_predict_test1), recall_score(y_test, y_predict_test2)]
+y4 = [f1_score(y_test, y_predict_test1), f1_score(y_test, y_predict_test2)]
+y5 = [1 - accuracy_score(y_test, y_predict_test1), 1 - accuracy_score(y_test, y_predict_test2)]
+
+plt.bar(x, y1)
+plt.xlabel('Models')
+plt.ylabel("Accuracy")
+plt.show()
+
+plt.bar(x, y2)
+plt.xlabel('Models')
+plt.ylabel("Precision")
+plt.show()
+
+plt.bar(x, y3)
+plt.xlabel('Models')
+plt.ylabel("Recall")
+plt.show()
+
+plt.bar(x, y4)
+plt.xlabel('Models')
+plt.ylabel("F1 Score")
+plt.show()
+
+plt.bar(x, y5)
+plt.xlabel('Models')
+plt.ylabel("Error Rate")
+plt.show()
